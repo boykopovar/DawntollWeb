@@ -10,7 +10,7 @@ public sealed partial class ValleyRenderer
     private readonly Dictionary<int, Stride> _animalGaits = [];
     private DeerAppearance[]? _deer;
 
-    private void WildlifePose(RenderInterval interval, Vector3 eye, float dt)
+    private void WildlifePose(RenderInterval interval, bool refreshFar, float nearDelta)
     {
         if (interval.End.Life is not { } life) return;
         _deer ??= DeerAppearance.Herd(interval.End.Seed, life.Animals);
@@ -18,10 +18,12 @@ public sealed partial class ValleyRenderer
         {
             if (animal.Harvested) continue;
             var old = interval.Start.Life?.Animals[animal.Id] ?? animal;
-            var root = Vector3.Lerp(Position(old.Position), Position(animal.Position), interval.Blend);
+            var destination = Position(animal.Position);
             var following = animal.Owner != 0 && animal.Health > 0 && interval.End.Voyage.Cinematic;
-            if (following) root = _film.Companion(interval.End, animal, interval.Tick, FilmShot);
-            var far = Vector3.DistanceSquared(root, eye) > 30 * 30;
+            var far = !following && Vector3.DistanceSquared(destination, _farEye) > 30 * 30;
+            if (far && !refreshFar) continue;
+            var root = following ? _film.Companion(interval.End, animal, interval.Tick, FilmShot) : Vector3.Lerp(Position(old.Position), destination, interval.Blend);
+            var dt = far ? _farDelta : nearDelta;
             var output = far ? _distantFigures : _instances;
             var yaw = (old.Heading + MathF.IEEERemainder(animal.Heading - old.Heading, 360) * interval.Blend) * MathF.PI / 180;
             if (following)

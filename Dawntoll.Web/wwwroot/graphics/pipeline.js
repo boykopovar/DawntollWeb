@@ -158,7 +158,7 @@ export async function createPipeline(canvas, screen, preview, sound, vertexSourc
       }
     },
     poses(others, local, far) {
-      upload(distant,far,instanceStride,gl.DYNAMIC_DRAW);
+      if (far != null) upload(distant,far,instanceStride,gl.DYNAMIC_DRAW);
       upload(figures,others,instanceStride,gl.DYNAMIC_DRAW);
       upload(self,local,instanceStride,gl.DYNAMIC_DRAW);
     },
