@@ -10,7 +10,7 @@ public sealed record PeerSnapshot(string Connection = "new", string Ice = "new",
     public string[] Candidates => Regex.Matches(LocalSdp, @" typ (host|srflx|prflx|relay)\b").Select(match => match.Groups[1].Value).Distinct().ToArray();
 }
 
-public sealed class BrowserPeerTransport(BrowserBridge bridge) : IPeerTransport
+public sealed class BrowserPeerTransport(BrowserBridge bridge, bool relayOnly = false) : IPeerTransport
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private IJSObjectReference? _peer;
@@ -35,7 +35,7 @@ public sealed class BrowserPeerTransport(BrowserBridge bridge) : IPeerTransport
         if (_peer != null) return _peer;
         _receiver = DotNetObjectReference.Create(this);
         var configuration = new { iceServers = new[] { new { urls = "stun:stun.l.google.com:19302" }, new { urls = "stun:stun.cloudflare.com:3478" } } };
-        _peer = await (await bridge.ModuleAsync()).InvokeAsync<IJSObjectReference>("createPeer", _receiver, configuration, "dawntoll.control.v1");
+        _peer = await (await bridge.ModuleAsync()).InvokeAsync<IJSObjectReference>("createPeer", _receiver, configuration, "dawntoll.control.v1", relayOnly);
         return _peer;
     }
 

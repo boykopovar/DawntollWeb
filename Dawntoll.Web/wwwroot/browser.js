@@ -1,4 +1,9 @@
-export function createPeer(receiver, configuration, label) {
+export async function createPeer(receiver, configuration, label, relayOnly = false) {
+  if (relayOnly) {
+    const response = await fetch('/turn/credentials', { cache: 'no-store' });
+    if (!response.ok) throw new Error('TURN credentials unavailable');
+    configuration = { iceTransportPolicy: 'relay', iceServers: [await response.json()] };
+  }
   const peer = new RTCPeerConnection(configuration);
   let channel;
   let disposed = false;
