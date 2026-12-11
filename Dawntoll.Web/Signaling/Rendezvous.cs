@@ -6,7 +6,7 @@ using Dawntoll.Signaling;
 
 namespace Dawntoll.Web.Signaling;
 
-public sealed class Rendezvous(CrewLobby lobby, SignalRoute route, Guid crew, int captain, Action<string> status, Action<string?> resourceSource) : IAsyncDisposable
+public sealed class Rendezvous(CrewLobby lobby, SignalRoute route, Guid crew, int captain, Action<string> status, Action<string?> resourceSource, bool publishCrew) : IAsyncDisposable
 {
     private readonly CancellationTokenSource _stop = new();
     private Task? _loop;
@@ -70,6 +70,7 @@ public sealed class Rendezvous(CrewLobby lobby, SignalRoute route, Guid crew, in
         await socket.Hub.InvokeAsync(nameof(ICrewHub.RegisterHost), route.HostKey, token);
         status("Сервер подключения на связи. Передайте одну ссылку всем гостям.");
         using var connected = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var listing = publishCrew ? PublishListingAsync(socket, connected.Token) : Task.CompletedTask;
         var pending = new Dictionary<Guid, Task>();
         try
         {
@@ -106,6 +107,25 @@ public sealed class Rendezvous(CrewLobby lobby, SignalRoute route, Guid crew, in
             connected.Cancel();
             foreach (var id in pending.Keys) await lobby.CancelPendingAsync(id);
             await Task.WhenAll(pending.Values);
+            try { await listing; } catch (OperationCanceledException) when (connected.IsCancellationRequested) { }
+        }
+    }
+
+    private async Task PublishListingAsync(HubLink socket, CancellationToken token)
+    {
+        int[]? previous = null;
+        bool wasOpen = false;
+        while (!token.IsCancellationRequested)
+        {
+            var members = lobby.Members.Select(member => member.Name).ToArray();
+            var open = lobby.CanInvite;
+            if (previous == null || !members.SequenceEqual(previous) || open != wasOpen)
+            {
+                await socket.Hub.InvokeAsync(nameof(ICrewHub.PublishCrew), crew, captain, members, lobby.Capacity, open, token);
+                previous = members;
+                wasOpen = open;
+            }
+            await Task.Delay(1000, token);
         }
     }
 

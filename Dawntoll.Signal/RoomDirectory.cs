@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Dawntoll.Signaling;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Dawntoll.Signal;
@@ -14,12 +15,14 @@ public sealed class RoomDirectory
         return room;
     }
 
+    public PublicCrew[] PublicCrews() => _rooms.Values.Select(room => room.Listing).OfType<PublicCrew>().ToArray();
     public SignalRoom? Find(string key) => _rooms.GetValueOrDefault(key);
     public void Close(string key, SignalRoom room) => _rooms.TryRemove(new KeyValuePair<string, SignalRoom>(key, room));
 }
 
 public sealed class SignalRoom(string host)
 {
+    public volatile PublicCrew? Listing;
     public string Host { get; } = host;
     private readonly Dictionary<Guid, string> _guests = [];
     private bool _closed;

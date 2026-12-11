@@ -54,6 +54,10 @@
         </div>
       </section>
     }
+    @if (RelayOnly && !Session.Active && _rendezvous == null)
+    {
+        <PublicCrewList OnJoin="ImportAsync" Disabled="@(!_ready || Busy)" />
+    }
     <section class="station" aria-labelledby="station-title">
       <div class="section-heading"><h2 id="station-title">@(Session.Active ? "Ваш экипаж" : "Соберите экипаж")</h2>
         @if (Configuring && !RelayOnly)

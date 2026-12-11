@@ -34,7 +34,7 @@ public partial class App
             if (_disposed) return;
             SetNotice(text);
             StateHasChanged();
-        }), SetResourceSource);
+        }), SetResourceSource, RelayOnly);
         _rendezvous.Start(saved);
         ShowReset = true;
         ShowExchange = false;

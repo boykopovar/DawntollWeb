@@ -23,6 +23,17 @@ public sealed class CrewHub(RoomDirectory rooms, ResourcePack resources) : Hub<I
         return Task.CompletedTask;
     }
 
+    public Task PublishCrew(Guid crew, int captain, int[] members, int capacity, bool open)
+    {
+        if (Current is not { Peer: var peer } seat || peer != Guid.Empty || seat.Room.Host != Context.ConnectionId)
+            throw new HubException("HOST_REQUIRED");
+        if (crew == Guid.Empty || capacity is < 2 or > 6 || members == null || members.Length > capacity
+            || !members.Contains(captain) || members.Any(id => id <= 0))
+            throw new HubException("INVALID_CREW");
+        seat.Room.Listing = new(seat.Key, crew, captain, members, capacity, open && members.Length < capacity);
+        return Task.CompletedTask;
+    }
+
     public async Task JoinRoom(string room, int name)
     {
         CheckEntry(room);

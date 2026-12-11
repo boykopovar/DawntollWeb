@@ -21,6 +21,11 @@ var secret = builder.Configuration["TurnSecretFile"] is { } path
 if (!string.IsNullOrEmpty(secret))
 {
     var domain = builder.Configuration["TurnDomain"] ?? throw new InvalidOperationException("Missing TurnDomain");
+    app.MapGet("/crews", (HttpContext context, RoomDirectory directory) =>
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        return directory.PublicCrews();
+    });
     app.UseDefaultFiles();
     app.UseStaticFiles(new StaticFileOptions { ServeUnknownFileTypes = true });
     app.MapGet("/turn/credentials", (HttpContext context) =>

@@ -13,9 +13,12 @@ public interface ICrewClient
     Task GuestLeft(Guid peer);
 }
 
+public sealed record PublicCrew(string Room, Guid Crew, int Captain, int[] Members, int Capacity, bool Open);
+
 public interface ICrewHub
 {
     Task<bool> HasResources();
+    Task PublishCrew(Guid crew, int captain, int[] members, int capacity, bool open);
     Task RegisterHost(string key);
     Task JoinRoom(string room, int name);
     Task Offer(Guid peer, string offer);
