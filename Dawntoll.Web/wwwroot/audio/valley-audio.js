@@ -94,18 +94,15 @@ function mixer(ctx) {
 
   function play(kind,x,y,z,level,seed,radius=actionRadius) {
     const horn=kind==='signalHorn';
-    const signal=horn || kind==='repairSignal';
     const distance=Math.hypot(x-eyeX,y-eyeY,z-eyeZ);
     if(!horn && (voices.size>=36 || distance>=radius)) return;
-    const variant=signal ? 0 : (seed>>>0)%4, key=kind+variant;
+    const variant=horn ? 0 : (seed>>>0)%4, key=kind+variant;
     if(!sounds.has(key)) sounds.set(key,soundBuffer(ctx,kind,variant));
     const source=ctx.createBufferSource(), gain=ctx.createGain(), pan=panner(radius);
     source.buffer=sounds.get(key);
-    source.playbackRate.value=signal ? 1 : .95+((seed>>>3)%101)*.001;
-    if(signal) pan.rolloffFactor=.25;
+    source.playbackRate.value=horn ? 1 : .95+((seed>>>3)%101)*.001;
     if(horn) pan.rolloffFactor=0;
     gain.gain.value=horn ? Math.max(0,Math.min(level,.9))*(1-.28*Math.min(1,distance/160)) : level;
-    if(kind==='repairSignal') gain.gain.value*=.65;
     position(pan,x,y,z);
     source.connect(gain).connect(pan).connect(master);
     voices.add(source);
@@ -160,7 +157,7 @@ function mixer(ctx) {
     playSounds(names,points,tick) {
       names.forEach((name,i)=>{
         const k=i*4;
-        play(name,points[k],points[k+1],points[k+2],points[k+3],tick*71+i*13+Math.round(points[k]*17),name==='signalHorn' || name==='repairSignal' ? 350 : name==='scrapClatter' ? 24 : actionRadius);
+        play(name,points[k],points[k+1],points[k+2],points[k+3],tick*71+i*13+Math.round(points[k]*17),name==='signalHorn' ? 350 : name==='scrapClatter' ? 24 : actionRadius);
       });
     }
   };

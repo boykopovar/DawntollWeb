@@ -120,8 +120,12 @@ internal sealed class ValleySound(ValleyMap map, int localId)
             device.InvokeVoid("ambience", water.X * .01f, water.Z * .01f, sheltered, frame.Departed, frame.Tick, frame.Seed,
                 drone.Position.X * .01f, drone.Elevation * .01f, drone.Position.Z * .01f, drone.Pilot != 0, drone.Pilot == localId,
                 travel, climb);
-            if (old != null && frame.Seed == old.Seed && frame.Repaired > old.Repaired)
-                Cue(frame.Repaired >= frame.Voyage.RequiredParts ? "signalHorn" : "repairSignal", RailwayGame.Train, 1, 2.4f);
+            if (old != null && frame.Seed == old.Seed && frame.Tick > old.Tick && frame.Repaired > old.Repaired)
+            {
+                Cue("repair", RailwayGame.Train, 1, 1);
+                if (old.Repaired < frame.Voyage.RequiredParts && frame.Repaired >= frame.Voyage.RequiredParts)
+                    Cue("signalHorn", RailwayGame.Train, 1, 2.4f);
+            }
             if (old != null && frame.Departed && !old.Departed)
             {
                 Cue("steamValve", RailwayGame.Train, .85f, 3.2f);
@@ -195,7 +199,6 @@ internal sealed class ValleySound(ValleyMap map, int localId)
             if (item.Dirt < prior.Dirt && item.Carrier != 0 && Array.Find(frame.Players, p => p.Id == item.Carrier) is { } owner)
                 Cue("wash", owner.Position);
         }
-        if (frame.Repaired > old.Repaired) Cue("repair", RailwayGame.Train, 1, 1);
         DefenseChanges(old, frame);
         CannonChanges(old, frame);
     }

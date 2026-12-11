@@ -64,8 +64,7 @@ export function soundBuffer(context,kind,variant) {
       rustle(.22,.96,1350,.38,.16);
       break;
     case 'signalHorn':
-    case 'repairSignal':
-      for (const [at,seconds] of (kind==='signalHorn' ? [[0,.48],[.72,3.8]] : [[0,.38],[.57,1.65]])) {
+      for (const [at,seconds] of [[0,.48],[.72,3.8]]) {
         for (const hz of [302,381,449])
           layer(at,seconds,(t,u)=>.24*Math.min(1,t*18)*Math.min(1,(1-u)*9)*
             Math.sin(tau*hz*t+.65*Math.sin(13*t)));
