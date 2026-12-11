@@ -54,18 +54,18 @@
         </div>
       </section>
     }
-    @if (RelayOnly && !Session.Active && _rendezvous == null)
+    @if (Site.PublicCrews && !Session.Active && _rendezvous == null)
     {
         <PublicCrewList OnJoin="ImportAsync" Disabled="@(!_ready || Busy)" />
     }
     <section class="station" aria-labelledby="station-title">
       <div class="section-heading"><h2 id="station-title">@(Session.Active ? "Ваш экипаж" : "Соберите экипаж")</h2>
-        @if (Configuring && !RelayOnly)
+        @if (Configuring && !Site.Hosted)
         {
           <label class="server-switch"><input id="use-server" type="checkbox" role="switch" @bind="UseServer" disabled="@ControlsLocked" aria-controls="server-settings" />Использовать сервер</label>
         }
       </div>
-      @if (Configuring && UseServer && !RelayOnly)
+      @if (Configuring && UseServer && !Site.Hosted)
       {
         <div id="server-settings" class="server-settings">
           <label>Адрес сервера<input id="signal-server" type="text" placeholder="Адрес или IP с портом" autocomplete="off" spellcheck="false" required @bind="ServerAddress" @bind:event="oninput" /></label>

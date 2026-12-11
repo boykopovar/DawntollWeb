@@ -1,7 +1,14 @@
 Dawntoll — Linux x64 (glibc)
 
-Архив содержит готовый сервер с .NET runtime и сайт. Для TURN используется
-системная команда turnserver из пакета coturn. Сборка и Docker не нужны.
+Архив содержит сервер с .NET runtime и сайт в каталоге wwwroot.
+Распакуйте архив и откройте каталог dawntoll-linux-x64.
+
+Для помощи в прямом соединении запустите:
+   ./Dawntoll.Signal --Mode signal --urls http://127.0.0.1:8080
+
+Откройте сайт сервера. Хост создаёт экипаж и передаёт одну ссылку гостям.
+SignalR устанавливает связь, игровые данные идут напрямую. В этом режиме
+coturn не требуется. Для игры через TURN выполните следующие шаги.
 
 1. На Debian/Ubuntu установите coturn:
    sudo apt install coturn
@@ -13,10 +20,10 @@ Dawntoll — Linux x64 (glibc)
    в каталог приложения. Замените IP на публичный IPv4 сетевого интерфейса VPS:
    tar -xzf dawntoll-linux-x64.tar.gz
    cd dawntoll-linux-x64
-   ./Dawntoll.Signal --PublicIp 203.0.113.10
+   ./Dawntoll.Signal --Mode game --PublicIp 203.0.113.10
 
    Другой HTTP-порт задаётся обычным параметром ASP.NET Core, например:
-   ./Dawntoll.Signal --PublicIp 203.0.113.10 --urls http://127.0.0.1:9090
+   ./Dawntoll.Signal --Mode game --PublicIp 203.0.113.10 --urls http://127.0.0.1:9090
    Тогда в Nginx и в проверке curl используйте порт 9090.
 
    Первый запуск создаёт каталог state с секретом. Сохраните его при обновлении.

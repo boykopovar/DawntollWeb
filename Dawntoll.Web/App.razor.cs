@@ -18,8 +18,7 @@ public partial class App
     private int Capacity { get; set; } = 6;
     private string InvitationMode { get; set; } = "personal";
     private string ServerAddress { get; set; } = "";
-    [Inject] private Microsoft.Extensions.Configuration.IConfiguration Configuration { get; set; } = null!;
-    private bool RelayOnly => bool.TryParse(Configuration["RelayOnly"], out var enabled) && enabled;
+    [Inject] private SiteConnection Site { get; set; } = null!;
     private bool UseServer { get; set; }
     private bool Configuring => HostRole && !Session.Active && _rendezvous == null;
     private Rendezvous? _rendezvous;
@@ -34,7 +33,7 @@ public partial class App
             if (_disposed) return;
             SetNotice(text);
             StateHasChanged();
-        }), SetResourceSource, RelayOnly);
+        }), SetResourceSource, Site.PublicCrews);
         _rendezvous.Start(saved);
         ShowReset = true;
         ShowExchange = false;
@@ -186,7 +185,7 @@ public partial class App
         }
         catch (JSException) { AddDiagnostic("CHECKPOINT_UNAVAILABLE"); }
         _saved = null;
-        UseServer = RelayOnly;
+        UseServer = Site.Hosted;
         _returnPrompt = _returnOffer = false;
         await SelectRoleAsync(true);
         await RefreshWorldsAsync();
@@ -237,7 +236,7 @@ public partial class App
 
     protected override void OnInitialized()
     {
-        if (RelayOnly)
+        if (Site.Hosted)
         {
             UseServer = true;
             ServerAddress = new Uri(new Uri(Navigation.BaseUri), "/signal").AbsoluteUri;

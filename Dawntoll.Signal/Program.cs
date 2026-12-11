@@ -1,7 +1,19 @@
 using Dawntoll.Signal;
+using Dawntoll.Signaling;
 
-var builder = WebApplication.CreateBuilder(args);
-using var native = NativeRelay.Start(builder);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory
+});
+var configuration = builder.Configuration;
+var hasTurn = configuration["PublicIp"] != null || configuration["TurnSecretFile"] != null || configuration["TurnSecret"] != null;
+var mode = ServerModes.Parse(configuration["Mode"] ?? (hasTurn ? "game" : "signal"));
+if (mode == ServerMode.Static) throw new ArgumentException("--Mode must be signal or game.");
+var hasSite = File.Exists(Path.Combine(builder.Environment.WebRootPath ?? Path.Combine(AppContext.BaseDirectory, "wwwroot"), "index.html"));
+if (mode == ServerMode.Game && !hasSite)
+    throw new InvalidOperationException("Game mode requires the published client in wwwroot next to Dawntoll.Signal or --webroot <directory>.");
+using var native = mode == ServerMode.Game ? NativeRelay.Start(builder) : null;
 builder.Services.AddSignalR(options => options.MaximumReceiveMessageSize = 65536);
 builder.Services.AddSingleton<RoomDirectory>();
 var resources = new ResourcePack(builder.Configuration["resources"]);
@@ -16,19 +28,27 @@ if (resources.Available)
     files.MapGet("/catalog.json", () => resources.Files.ToArray());
     files.MapGet("/{slot}/{name}", (string slot, string name) => resources.Serve(slot, name));
 }
-var secret = builder.Configuration["TurnSecretFile"] is { } path
-    ? File.ReadAllText(path).Trim()
-    : builder.Configuration["TurnSecret"];
-if (!string.IsNullOrEmpty(secret))
+if (hasSite)
 {
+    app.MapGet("/" + ServerModes.ClientPath, (HttpContext context) =>
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        return Results.Text(mode.ToString().ToLowerInvariant());
+    });
+    app.UseDefaultFiles();
+    app.UseStaticFiles(new StaticFileOptions { ServeUnknownFileTypes = true });
+}
+if (mode == ServerMode.Game)
+{
+    var secret = configuration["TurnSecretFile"] is { } path ? File.ReadAllText(path).Trim() : configuration["TurnSecret"];
+    if (string.IsNullOrWhiteSpace(secret))
+        throw new InvalidOperationException("Game mode requires --PublicIp or TurnDomain and TurnSecretFile.");
     var domain = builder.Configuration["TurnDomain"] ?? throw new InvalidOperationException("Missing TurnDomain");
     app.MapGet("/crews", (HttpContext context, RoomDirectory directory) =>
     {
         context.Response.Headers.CacheControl = "no-store";
         return directory.PublicCrews();
     });
-    app.UseDefaultFiles();
-    app.UseStaticFiles(new StaticFileOptions { ServeUnknownFileTypes = true });
     app.MapGet("/turn/credentials", (HttpContext context) =>
     {
         context.Response.Headers.CacheControl = "no-store";
