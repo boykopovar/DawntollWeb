@@ -153,11 +153,6 @@ public sealed partial class ValleyRenderer
                 Box(shelf + new Vector3(0, -.39f, end), new(.35f, .39f, .045f), Iron);
         }
         if (!site.IsRailcar) return;
-        for (var step = 0; step < 4; step++)
-        {
-            var top = floor * (step + 1) / 4;
-            Box(center + new Vector3(width + .95f - (step + .5f) * .2375f, top * .5f - floor, 0), new(.119f, top * .5f, .75f), Timber, material: Surface.Timber);
-        }
         foreach (var end in new[] { -depth * .65f, depth * .65f })
             Box(center + new Vector3(0, -.19f, end), new(width * .86f, .17f, .27f), Iron, material: Surface.Metal);
         if (site.Kind == ShelterKind.Engine)

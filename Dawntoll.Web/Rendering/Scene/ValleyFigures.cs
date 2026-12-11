@@ -1,4 +1,5 @@
 using Dawntoll.Core.Simulation.Game;
+using Dawntoll.Core.Simulation.Voyages;
 using Dawntoll.Core.Simulation.Defense;
 using Dawntoll.Web.Rendering.Scene.Animation;
 using Dawntoll.Core.Simulation;
@@ -99,12 +100,12 @@ public sealed partial class ValleyRenderer
             if (p.Health == 0) return;
             if (interval.End.Voyage.Cinematic)
             {
-                if (interval.End.Voyage.Phase != Dawntoll.Core.Simulation.Voyages.VoyagePhase.Boarding) return;
+                if (interval.End.Voyage.Phase != VoyagePhase.Boarding) return;
                 var index = Array.IndexOf(interval.End.Players, p);
                 var at = _film.Actor(interval.End, index, interval.Tick);
                 var previous = _film.Actor(interval.End, index, interval.Tick - .1f);
                 var bearing = at == previous ? p.Heading : (int)(MathF.Atan2(at.X - previous.X, at.Z - previous.Z) * 180 / MathF.PI);
-                var elapsed = (interval.Tick - interval.End.Voyage.Since) / Dawntoll.Core.Simulation.Voyages.Voyage.BoardingTicks - index;
+                var elapsed = (interval.Tick - interval.End.Voyage.Since) / Voyage.BoardingTicks - index;
                 var held = WorldInventory.Held(interval.End.Supplies, p.Id);
                 Figure(p.Id, previous, at, bearing, bearing, 1, dt, elapsed is >= .77f and < 1, carrying: held != null,
                     sprinting: elapsed is >= 0 and < .77f, sweep: _film.Sweep(p.Id, interval.Tick), held: held);
@@ -136,8 +137,15 @@ public sealed partial class ValleyRenderer
         WildlifePose(interval, refreshFar, dt);
         Rotors(interval, dt);
         var distance = Train.DepartureFilm.Distance(interval.End, interval.Tick, FilmShot);
-        Train.SteamEngine.Motion(_instances, distance, Train.DepartureFilm.WheelDistance(interval.End, interval.Tick),
-            interval.End.Voyage.Cinematic ? interval.Tick * .1f : -1);
+        var voyage = interval.End.Voyage;
+        var closure = Train.CarriageSteps.Closure(voyage, interval.Tick);
+        foreach (var car in map.Shelters)
+            if (car.IsRailcar) Train.CarriageSteps.Draw(_instances, car, distance, closure);
+        Train.SteamEngine.Motion(_instances, distance, Train.DepartureFilm.WheelDistance(interval.End, interval.Tick));
+        if (voyage.Phase == VoyagePhase.Hold)
+            Train.SteamEngine.Exhaust(_instances, distance, (interval.Tick - voyage.Since) * .1f, idle: true);
+        else if (voyage.Cinematic)
+            Train.SteamEngine.Exhaust(_instances, distance, interval.Tick * .1f, idle: false);
         CopyPose(_instances, ref _nearPose);
         _instances.Clear();
         if (Array.Find(interval.End.Players, p => p.Id == localId) is { } self) Player(self);

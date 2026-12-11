@@ -45,7 +45,7 @@ internal static class SteamEngine
                 new(.12f, .10f, .13f), Iron * (.48f + random.NextSingle() * .34f), random.NextSingle(), random.NextSingle());
     }
 
-    public static void Motion(List<Instance> parts, float distance, float wheelDistance, float steamTime)
+    public static void Motion(List<Instance> parts, float distance, float wheelDistance)
     {
         const float radius = .57f;
         var rotation = wheelDistance / radius;
@@ -74,14 +74,22 @@ internal static class SteamEngine
             parts.Add(Part(new Vector3(side * .99f, .85f + crank.Y * .5f, 4.15f + distance + crank.Z + .765f * MathF.Cos(tilt)),
                 new(.053f, .058f, .765f), Steel * 1.7f, tilt));
         }
-        if (steamTime < 0) return;
-        for (var i = 0; i < 12; i++)
+    }
+
+    public static void Exhaust(List<Instance> parts, float distance, float steamTime, bool idle)
+    {
+        var count = idle ? 4 : 12;
+        const float lifetime = 2.04f;
+        for (var i = 0; i < count; i++)
         {
-            var age = (steamTime - i * .17f) % 2.04f;
-            if (age < 0) continue;
-            var t = age / 2.04f;
+            var elapsed = steamTime - i * lifetime / count;
+            if (elapsed < 0) continue;
+            var age = elapsed % lifetime;
+            var t = age / lifetime;
             var radiusPuff = (.16f + .53f * t) * Math.Min(1, (1 - t) * 5);
-            var at = new Vector3(MathF.Sin(i * 2.7f + age) * .24f * t, 3.53f + 2.6f * t, 4.91f + distance - 2.8f * t * t);
+            if (idle) radiusPuff *= .45f;
+            var at = new Vector3(MathF.Sin(i * 2.7f + age) * (idle ? .12f : .24f) * t,
+                3.53f + (idle ? 1.4f : 2.6f) * t, 4.91f + distance - (idle ? .24f : 2.8f) * t * t);
             parts.Add(new(at, Vector3.Zero, new(radiusPuff, radiusPuff * .82f, radiusPuff), new Vector3(.69f, .70f, .66f) * (1 - .24f * t),
                 new(i, .75f, t, i), Vector2.Zero));
         }
