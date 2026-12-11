@@ -1,15 +1,7 @@
 name: Build native Linux relay
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - ".github/workflows/native-linux.yml"
-      - "deploy/native/**"
-      - "Dawntoll.Signal/**"
-      - "Dawntoll.Web/**"
-      - "Dawntoll.Signaling/**"
-      - "Dawntoll.Core/**"
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
@@ -22,7 +14,6 @@ jobs:
           dotnet-version: "10.0.x"
       - run: |
           dotnet publish Dawntoll.Signal -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o /tmp/native
-          echo '{"RelayOnly":true}' > Dawntoll.Web/wwwroot/appsettings.json
           dotnet publish Dawntoll.Web -c Release -o /tmp/site
           mkdir dawntoll-linux-x64
           cp /tmp/native/Dawntoll.Signal deploy/native/README.txt LICENSE dawntoll-linux-x64/
