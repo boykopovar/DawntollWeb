@@ -1,6 +1,7 @@
 using Dawntoll.Signal;
 
 var builder = WebApplication.CreateBuilder(args);
+using var native = NativeRelay.Start(builder);
 builder.Services.AddSignalR(options => options.MaximumReceiveMessageSize = 65536);
 builder.Services.AddSingleton<RoomDirectory>();
 var resources = new ResourcePack(builder.Configuration["resources"]);
@@ -38,4 +39,5 @@ if (!string.IsNullOrEmpty(secret))
             username, credential = Convert.ToBase64String(password) });
     });
 }
+if (native != null) _ = native.WatchAsync(app);
 app.Run();
