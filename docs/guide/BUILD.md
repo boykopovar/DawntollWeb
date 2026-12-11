@@ -24,8 +24,8 @@ dotnet publish Dawntoll.Web -c Release -o artifacts/publish
 
 | Файл | Содержимое |
 |---|---|
-| `dawntoll-<тег>.zip` | Статический сайт, лицензия и файл `.nojekyll` |
-| `dawntoll-signal-linux-x64` | Исполняемый файл сервера для Linux x64 со встроенным .NET runtime |
-| `dawntoll-signal-win-x64.exe` | Исполняемый файл сервера для Windows x64 со встроенным .NET runtime |
+| `dawntoll-static-<тег>.zip` | Статический сайт, лицензия и файл `.nojekyll` |
+| `dawntoll-linux-x64.tar.gz` | Комплект для Linux x64 с сервером `Dawntoll.Signal` |
+| `dawntoll-win-x64.zip` | Комплект для Windows x64 с сервером `Dawntoll.Signal.exe` |
 
-Сайт также публикуется на GitHub Pages. Отдельная сборка сохраняет `dawntoll-linux-x64.tar.gz` в артефактах GitHub Actions. В архив входят сервер для Linux x64, сайт в `wwwroot`, инструкция и лицензия. Для режима `game` с локальным TURN на Linux установите coturn. [Запуск сервера](SERVER.md)
+В оба комплекта входят сервер со встроенным .NET runtime, сайт в `wwwroot`, инструкция для выбранной ОС и лицензия. Этот же сайт публикуется на GitHub Pages. [Запуск сервера](SERVER.md)
