@@ -15,7 +15,10 @@ if (resources.Available)
     files.MapGet("/catalog.json", () => resources.Files.ToArray());
     files.MapGet("/{slot}/{name}", (string slot, string name) => resources.Serve(slot, name));
 }
-if (builder.Configuration["TurnSecret"] is { Length: > 0 } secret)
+var secret = builder.Configuration["TurnSecretFile"] is { } path
+    ? File.ReadAllText(path).Trim()
+    : builder.Configuration["TurnSecret"];
+if (!string.IsNullOrEmpty(secret))
 {
     var domain = builder.Configuration["TurnDomain"] ?? throw new InvalidOperationException("Missing TurnDomain");
     app.UseDefaultFiles();

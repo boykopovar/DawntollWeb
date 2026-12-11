@@ -1,32 +1,40 @@
 services:
+  init:
+    image: alpine:3.22
+    volumes:
+      - turn-state:/state
+      - ./init-turn.sh:/init-turn.sh:ro
+    command: ["sh", "/init-turn.sh"]
   game:
     build:
       context: ../..
       dockerfile: deploy/relay/Dockerfile
     environment:
-      TurnDomain: ${DOMAIN:?set DOMAIN}
-      TurnSecret: ${TURN_SECRET:?set TURN_SECRET}
-    restart: unless-stopped
-  proxy:
-    image: caddy:2
-    environment:
-      DOMAIN: ${DOMAIN}
+      TurnDomain: ${PUBLIC_IP:?set PUBLIC_IP}
+      TurnSecretFile: /state/secret
+      ASPNETCORE_HTTP_PORTS: "8080"
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8080:8080"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - certificates:/data
+      - turn-state:/state:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
     restart: unless-stopped
   turn:
     image: coturn/coturn@sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f
     network_mode: host
+    volumes:
+      - turn-state:/state:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
     command:
-      - -n
+      - -c
+      - /state/turn.conf
       - --fingerprint
       - --use-auth-secret
-      - --static-auth-secret=${TURN_SECRET}
-      - --realm=${DOMAIN}
+      - --realm=${PUBLIC_IP}
       - --listening-ip=${PUBLIC_IP:?set PUBLIC_IP}
       - --relay-ip=${PUBLIC_IP}
       - --min-port=49160
@@ -40,4 +48,4 @@ services:
       - --allowed-peer-ip=${PUBLIC_IP}
     restart: unless-stopped
 volumes:
-  certificates:
+  turn-state:
