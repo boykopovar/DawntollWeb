@@ -81,7 +81,7 @@ public sealed class ValleyTour
         _pending += dt;
         while (_pending >= .1)
         {
-            _game.Step();
+            _game.AdvanceLocal();
             _pending -= .1;
         }
         var phase = (float)_elapsed * .048f;

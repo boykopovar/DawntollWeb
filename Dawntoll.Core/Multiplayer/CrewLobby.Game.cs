@@ -31,9 +31,14 @@ public sealed partial class CrewLobby
             var player = Game.State.Players.FirstOrDefault(p => p.Id == seat.Name);
             if (player != null) Game.Input(seat.Name, new(0, 0, player.Heading, Game.State.Life?.Drone.Pilot == seat.Name, false));
         }
-        var delta = Game.Step();
-        await BroadcastAsync(new("delta", Delta: delta));
-        if (delta.Voyage != null) CheckpointChanged?.Invoke();
+        var game = Game;
+        var voyage = game.State.Voyage;
+        if (_seats.Values.Any(seat => seat.Admitted && seat.Transport.IsOpen))
+            await BroadcastAsync(new("delta", Delta: game.Step()));
+        else
+            game.AdvanceLocal();
+
+        if (game.State.Voyage != voyage && Game == game) CheckpointChanged?.Invoke();
         WorldChanged?.Invoke();
     }
 }

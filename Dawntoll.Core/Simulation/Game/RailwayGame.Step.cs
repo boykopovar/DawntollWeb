@@ -9,7 +9,7 @@ namespace Dawntoll.Core.Simulation.Game;
 
 public sealed partial class RailwayGame
 {
-    private WorldDelta StepField()
+    private WorldDelta? StepField(bool replicate)
     {
         var previous = State;
         var players = previous.Players.ToArray();
@@ -265,6 +265,8 @@ public sealed partial class RailwayGame
 
         var life = new ValleyLife(animals, drone);
         State = new(tick, repaired, false, players, walkers, supplies, previous.Seed, bodies.ToArray(), previous.Layout, life, defense, cannons, previous.Voyage);
+        if (!replicate) return null;
+
         var verify = tick % 30 == 0;
         return new(tick, repaired, State.Departed, verify ? players : players.Except(previous.Players).ToArray(),
             verify ? walkers : walkers.Except(previous.Walkers).ToArray(), supplies.Except(previous.Supplies).ToArray(),

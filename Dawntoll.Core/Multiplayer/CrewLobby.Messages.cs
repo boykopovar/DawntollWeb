@@ -118,9 +118,11 @@ public sealed partial class CrewLobby
     private Task SendPacketAsync(Seat seat, CrewPacket packet) => seat.Transport.SendAsync(JsonSerializer.Serialize(packet, WireJsonContext.Default.CrewPacket));
     private async Task BroadcastAsync(CrewPacket packet)
     {
+        string? message = null;
         foreach (var seat in _seats.Values.Where(s => s.Admitted && s.Transport.IsOpen).ToArray())
         {
-            try { await SendPacketAsync(seat, packet); }
+            message ??= JsonSerializer.Serialize(packet, WireJsonContext.Default.CrewPacket);
+            try { await seat.Transport.SendAsync(message); }
             catch (ConnectionException failure) { Diagnostic?.Invoke(failure.Code); }
         }
     }

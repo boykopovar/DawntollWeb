@@ -9,7 +9,11 @@ namespace Dawntoll.Core.Simulation.Game;
 
 public sealed partial class RailwayGame
 {
-    public WorldDelta Step()
+    public WorldDelta Step() => Advance(true)!;
+
+    public void AdvanceLocal() => Advance(false);
+
+    private WorldDelta? Advance(bool replicate)
     {
         var before = State;
         var voyage = before.Voyage;
@@ -24,14 +28,14 @@ public sealed partial class RailwayGame
             {
                 voyage = new(voyage.Leg + 1, tick, VoyagePhase.Repair, tick);
                 Arrive(voyage);
-                return new(tick, 0, false, [], [], [], null, Voyage: voyage);
+                return replicate ? new(tick, 0, false, [], [], [], null, Voyage: voyage) : null;
             }
             State = before with { Tick = tick, Voyage = voyage };
-            return new(tick, before.Repaired, State.Departed, [], [], [], null, Voyage: voyage != before.Voyage ? voyage : null);
+            return replicate ? new(tick, before.Repaired, State.Departed, [], [], [], null, Voyage: voyage != before.Voyage ? voyage : null) : null;
         }
-        var delta = StepField();
+        var delta = StepField(replicate);
         voyage = voyage.Evaluate(State);
-        if (voyage.Phase == VoyagePhase.Hold && VoyagePopulation.Replenish(Map, State))
+        if (voyage.Phase == VoyagePhase.Hold && VoyagePopulation.Replenish(Map, State) && delta != null)
             delta = delta with { Walkers = State.Walkers.Except(before.Walkers).ToArray() };
         var departing = voyage.Cinematic;
         if (!voyage.Interactive)
@@ -41,19 +45,19 @@ public sealed partial class RailwayGame
                 var released = cannons.ToArray();
                 RoofDefense.ReleaseOperators(released, State.Players, true);
                 State = State with { Cannons = released };
-                delta = delta with { Cannons = released };
+                if (delta != null) delta = delta with { Cannons = released };
             }
             if (State.Defense is { Jobs.Length: > 0 } defense)
             {
                 var finished = defense with { Jobs = [] };
                 State = State with { Defense = finished };
-                delta = delta with { Defense = finished };
+                if (delta != null) delta = delta with { Defense = finished };
             }
             if (State.Players.Any(player => player.DressingReadyTick != 0))
             {
                 var players = State.Players.Select(player => player with { DressingReadyTick = 0 }).ToArray();
                 State = State with { Players = players };
-                delta = delta with { Players = players };
+                if (delta != null) delta = delta with { Players = players };
             }
             if (State.Life is { } life && (life.Drone.Pilot != 0 || life.Animals.Any(animal => animal.Watering != null)))
             {
@@ -63,11 +67,11 @@ public sealed partial class RailwayGame
                     Animals = life.Animals.Select(animal => animal with { Watering = null }).ToArray()
                 };
                 State = State with { Life = docked };
-                delta = delta with { Life = docked };
+                if (delta != null) delta = delta with { Life = docked };
             }
         }
         State = State with { Voyage = voyage, Departed = departing };
-        return delta with { Departed = departing, Voyage = voyage != before.Voyage ? voyage : null };
+        return delta == null ? null : delta with { Departed = departing, Voyage = voyage != before.Voyage ? voyage : null };
     }
 
     private RailwayGame? _nextStation;

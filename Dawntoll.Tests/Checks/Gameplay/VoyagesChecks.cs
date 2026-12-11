@@ -17,6 +17,25 @@ internal static class VoyagesChecks
 {
     public static void Register()
     {
+        Check("local simulation matches a broadcasting host and can resume sending deltas", () =>
+        {
+            var seed = new RailwayGame([1, 2], 42).State;
+            var local = new RailwayGame(seed);
+            var networked = new RailwayGame(seed);
+            var order = new PlayerOrder(60, 0, 90, false, false);
+            local.Input(1, order);
+            networked.Input(1, order);
+
+            for (var tick = 0; tick < 35; tick++)
+            {
+                local.AdvanceLocal();
+                networked.Step();
+            }
+
+            Assert(JsonSerializer.Serialize(local.State) == JsonSerializer.Serialize(networked.State));
+            Assert(JsonSerializer.Serialize(local.Step()) == JsonSerializer.Serialize(networked.Step()));
+        });
+
         Check("a lone crew member collects parts and starts the timed hold", () =>
         {
             var game = new RailwayGame([1], 42);
