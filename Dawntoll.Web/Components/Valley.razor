@@ -41,7 +41,6 @@
     {
         <RailLoading Text="Готовим рейс" />
     }
-    <material-switch hidden></material-switch>
     <div class="touch-controls" hidden="@(!active)">
         <div class="walk-stick" role="group" aria-label="Стик движения"><span></span></div>
         <TouchActions Holding="@(held != null)" Nearby="nearby.Kind" CanWrapBat="canWrapBat" Field="field.Action"
@@ -82,6 +81,15 @@
             <span aria-hidden="true">@for (var i=0; i<3; i++) { <i class="@(mate.Health>i ? "filled" : "")"></i> }</span>
         </div>
     }
+    }
+    <div class="game-readouts">
+        <div class="render-tools">
+    <button class="screen-toggle secondary" @ref="_toggle" aria-label="Полноэкранный режим" title="На весь экран"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" fill="none" stroke="currentColor" stroke-width="2" /></svg></button>
+            <RenderOptions />
+        </div>
+        <span class="render-stats" data-version="@SignalCodec.Version" hidden></span>
+    @if (!Lobby.Solo)
+    {
     <details class="scoreboard" aria-label="Задержка участников до хоста">
         <summary>Экипаж</summary>
         @foreach (var member in Lobby.Members)
@@ -91,7 +99,7 @@
         }
     </details>
     }
-    <button class="screen-toggle secondary" @ref="_toggle" aria-label="Полноэкранный режим" title="На весь экран"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" fill="none" stroke="currentColor" stroke-width="2" /></svg></button>
+    </div>
     </div>
     @if (dogs.Length > 0)
     {

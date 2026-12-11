@@ -8,22 +8,23 @@ html:has(#game-viewport.immersive) { overflow:hidden; }
 #game-viewport.immersive:has(.game-opening) { display:grid; place-items:center; }
 #game-viewport:is(.immersive,:fullscreen) .game-screen { position:absolute; inset:0; inline-size:100%; block-size:100%; }
 #game-viewport:is(.immersive,:fullscreen) .game-screen canvas { block-size:100%; }
-#game-viewport:is(.immersive,:fullscreen) :is(.screen-toggle,material-switch) { display:none; }
+#game-viewport:is(.immersive,:fullscreen) :is(.screen-toggle,material-switch,.diagnostics-toggle) { display:none; }
 #game-viewport.immersive:not(:fullscreen) [data-touch] .screen-toggle { display:inline-flex; }
 .victory table { border-collapse:collapse; min-inline-size:min(18rem,75vw); }
 .victory :is(th,td) { text-align:start; padding:.25em .6em; }
 .victory :is(th,td):last-child { text-align:end; font-variant-numeric:tabular-nums; }
 .game-screen:fullscreen canvas { block-size: 100%; }
-.scoreboard, .screen-toggle { position: absolute; inset-block-start: .65rem; }
-.scoreboard { inset-inline-start: .65rem; padding: .5rem .65rem; border-radius: 3px; background: var(--surface); font-size: .75rem; pointer-events: none; }
+.game-readouts { position: absolute; inset: var(--tool-top) auto auto var(--tool-left); display: grid; justify-items: start; gap: .25rem; max-inline-size: 95%; pointer-events: none; }
+.game-readouts .render-tools { pointer-events: auto; }
+.scoreboard { padding: .5rem .65rem; border-radius: 3px; background: var(--surface); font-size: .75rem; pointer-events: none; }
 .scoreboard h4 { margin: 0 0 .25rem; }
 .scoreboard div { display: flex; justify-content: space-between; gap: .75rem; }
 .latency { font-variant-numeric: tabular-nums; color: var(--muted); }
 .latency[data-quality=good] { color: var(--success-ink); }
 .latency[data-quality=fair] { color: var(--latency-fair); }
 .latency[data-quality=poor] { color: var(--error-ink); }
-.screen-toggle { display: grid; place-items: center; min-width: 2rem; min-height: 2rem; inset: var(--tool-top) auto auto var(--tool-left); background: var(--surface); font-size: .75rem; padding: .35rem .5rem; }
-.game-screen:fullscreen :is(.screen-toggle, material-switch) { display: none; }
+.screen-toggle { display: grid; place-items: center; min-width: 2rem; min-height: 2rem; background: var(--surface); font-size: .75rem; padding: .35rem .5rem; }
+.game-screen:fullscreen :is(.screen-toggle, material-switch, .diagnostics-toggle) { display: none; }
 .game-screen {
   isolation: isolate; overflow: hidden; container-type: inline-size;
   --tool-top: max(.55rem, env(safe-area-inset-top));
@@ -60,8 +61,8 @@ html:has(#game-viewport.immersive) { overflow:hidden; }
 .fpv-reticle { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); color: var(--hud-ink); text-shadow: 0 0 .25rem #000; pointer-events: none; }
 .cannon-reticle { color: #ffe2a1; font-size: 1.65rem; line-height: 1; text-shadow: 0 1px 3px #000; }
 .game-screen[data-touch] .interaction-prompt kbd { display: none; }
-.game-screen .scoreboard { inset: calc(var(--tool-top) + 2.5rem) auto auto var(--tool-left); padding: .35rem .55rem; pointer-events: auto; }
-.game-screen:fullscreen .scoreboard { inset-block-start: var(--tool-top); }
+.game-screen .scoreboard { padding: .35rem .55rem; pointer-events: auto; }
+
 .game-screen .scoreboard summary { cursor: pointer; }
 .damage-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 26%, var(--damage-edge) 100%); animation: damage-fade .6s ease-out both; }
 @keyframes damage-fade { from { opacity: 1; } to { opacity: 0; } }

@@ -4,6 +4,7 @@ import { lampCasters } from './spatial/lamp-casters.js';
 import { writeHandPose } from './spatial/hand-pose.js';
 import { bakeTile } from './materials/procedural-texture.js';
 import { cameraPlanes, lightPlanes, partitionAhead, terrainBatches } from './spatial/terrain.js';
+import { renderDiagnostics } from './timing/render-diagnostics.js';
 import { frameBudget } from './spatial/frame-budget.js';
 import { materialDevice } from './materials/device.js';
 import { environmentDevice } from './materials/environment.js';
@@ -23,6 +24,7 @@ export async function createPipeline(canvas, screen, preview, sound, vertexSourc
   const nearShadows = createShadowTarget(gl, 1024);
   const lamps=lampShadows(gl,program,depthProgram,preview);
   const budget = frameBudget(gl, preview);
+  const diagnostics = renderDiagnostics(canvas.parentElement);
   gl.useProgram(program);
   const materials = materialDevice(gl, program, depthProgram, preview);
   const environment = environmentDevice(gl, program, skyProgram, preview);
@@ -181,10 +183,12 @@ export async function createPipeline(canvas, screen, preview, sound, vertexSourc
         screen.style.setProperty('--map-turn', turn + 'rad');
         previousTurn = turn;
       }
-      const ratio=Math.min(devicePixelRatio,preview ? 1 : 2)*budget.begin();
+      const now=performance.now();
+      const ratio=Math.min(devicePixelRatio,preview ? 1 : 2)*budget.begin(now);
       const width=Math.max(1,Math.round(canvas.clientWidth*ratio)),height=Math.max(1,Math.round(canvas.clientHeight*ratio));
       writeHandPose(handPose,x,y,z,dx,dz,cp,sp,width/height,swing);
       if(canvas.width!==width || canvas.height!==height) {canvas.width=width;canvas.height=height;}
+      diagnostics.update(budget.fps,width,height,gl);
       for (let i=0; i<anchors.length; i+=7) {
         const label=labels.get(anchors[i]);
         if (!label) continue;
@@ -204,7 +208,6 @@ export async function createPipeline(canvas, screen, preview, sound, vertexSourc
       gl.uniformMatrix4fv(shadowHandTransform,false,handPose);
       const foliageChanged=materials.bindDepth();
       gl.uniform3f(depthKey,lightX,lightY,lightZ);
-      const now=performance.now();
       const directionAgreement=farDirection[0]*lightX+farDirection[1]*lightY+farDirection[2]*lightZ;
       if(foliageChanged || now-lastFarShadow>=100 || directionAgreement<.999) {
         shadows.begin();
@@ -273,6 +276,7 @@ export async function createPipeline(canvas, screen, preview, sound, vertexSourc
       }
       gl.deleteBuffer(buffer);
       budget.dispose();
+      diagnostics.dispose();
       gl.deleteTexture(proceduralTile);
       gl.deleteTexture(starField);
       gl.deleteBuffer(distantElements);
